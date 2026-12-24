@@ -34,6 +34,8 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Avoid publishing the second workflow bundled inside the ZIP.
+          rm -f .github/workflows/build-apk.yml
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Extract Android project and remove ZIP archive"
@@ -46,15 +48,21 @@ jobs:
         run: |
           set -euo pipefail
           wrapper="$(find . -type f -name gradlew -print -quit)"
-          if [[ -z "$wrapper" ]]; then
-            echo "No Gradle wrapper (gradlew) found in the extracted archive."
-            echo "Extracted files:"
-            find . -maxdepth 4 -type f | sort | head -300
-            exit 1
+          if [[ -n "$wrapper" ]]; then
+            project_dir="$(dirname "$wrapper")"
+            chmod +x "$wrapper"
+            echo "use_wrapper=true" >> "$GITHUB_OUTPUT"
+          else
+            app_gradle="$(find . -type f -name build.gradle -path '*/app/*' -print -quit)"
+            if [[ -z "$app_gradle" ]]; then
+              echo "No Gradle wrapper or Android app build.gradle found."
+              find . -maxdepth 5 -type f | sort | head -300
+              exit 1
+            fi
+            project_dir="$(dirname "$(dirname "$app_gradle")")"
+            echo "use_wrapper=false" >> "$GITHUB_OUTPUT"
           fi
-          project_dir="$(dirname "$wrapper")"
           echo "dir=$project_dir" >> "$GITHUB_OUTPUT"
-          chmod +x "$wrapper"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -64,10 +72,17 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Build debug APK
         working-directory: ${{ steps.project.outputs.dir }}
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          if [[ "${{ steps.project.outputs.use_wrapper }}" == "true" ]]; then
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
