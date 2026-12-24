@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C62828" />
+  <link rel="manifest" href="manifest.json" />
+  <title>چینی‌پلاس | آموزش زبان چینی از صفر تا صد</title>
+  <style>
+    :root {
+      --primary: #C62828;
+      --primary-dark: #8E0000;
+      --primary-light: #FFEBEE;
+      --accent: #F9A825;
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --text: #1E2430;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --success: #2E7D32;
+      --success-bg: #E8F5E9;
+      --danger: #D32F2F;
+      --danger-bg: #FFEBEE;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+    body.dark {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --primary-light: #3B181E;
+      --success-bg: #132A1A;
+      --danger-bg: #3B181E;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', 'Tahoma', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+    }
+    /* Onboarding */
+    .onboarding {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #C62828 0%, #8E0000 60%, #4A0D0D 100%);
+      color: #fff;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 24px 28px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .onboarding.hidden { display: none; }
+    .brand-badge {
+      width: 82px; height: 82px; border-radius: 24px;
+      background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px; font-weight: 800; margin: 0 auto 18px;
+      backdrop-filter: blur(8px);
+    }
+    .level-card {
+      background: rgba(255,255,255,0.12);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .level-card.selected {
+      background: rgba(255,255,255,0.22);
+      border-color: #FFD54F;
+    }
+    .btn {
+      border: none; border-radius: 14px; padding: 13px 18px;
+      font-family: inherit; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: 0.18s; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: #FFD54F; color: #3E2723; width: 100%; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-soft { background: var(--primary-light); color: var(--primary); }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .stats-pills { display: flex; gap: 8px; }
+    .pill {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Content */
+    .page { display: none; padding: 16px; animation: fadeIn 0.22s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #C62828, #9B1B1B);
+      color: #fff; border: none;
+    }
+    .progress-bar {
+      height: 9px; background: rgba(255,255,255,0.25);
+      border-radius: 999px; overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%; background: #FFD54F; border-radius: 999px; transition: width 0.35s;
+    }
+
+    /* Chapters & Lessons */
+    .chapter-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 0 10px;
+    }
+    .chapter-badge {
+      font-size: 11px; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; background: var(--primary-light); color: var(--primary);
+    }
+    .lesson-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; margin-bottom: 10px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .lesson-item.locked { opacity: 0.55; cursor: not-allowed; }
+    .lesson-item:not(.locked):hover { border-color: var(--primary); }
+    .lesson-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; flex-shrink: 0;
+      background: var(--primary-light); color: var(--primary);
+    }
+    .lesson-item.done .lesson-icon { background: var(--success-bg); color: var(--success); }
+
+    /* Lesson Modal */
+    .modal {
+      position: fixed; inset: 0; background: var(--bg);
+      z-index: 200; max-width: 480px; margin: 0 auto;
+      display: none; flex-direction: column; overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-header {
+      padding: 14px 16px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .modal-body { padding: 16px; flex: 1; }
+    .hanzi-big { font-size: 42px; font-weight: 800; color: var(--primary); text-align: center; margin: 6px 0; }
+    .pinyin-text { font-size: 18px; font-weight: 700; text-align: center; color: var(--text); }
+    .fa-pron { font-size: 14px; text-align: center; color: var(--text-muted); margin-top: 4px; }
+    .meaning-box {
+      background: var(--bg); border-radius: 14px; padding: 12px;
+      text-align: center; font-size: 17px; font-weight: 700; margin: 14px 0;
+    }
+    .audio-row { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
+    .quiz-option {
+      width: 100%; text-align: right; padding: 13px 14px;
+      border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 15px; font-weight: 600;
+      margin-bottom: 10px; cursor: pointer;
+    }
+    .quiz-option.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .quiz-option.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    /* Flashcards */
+    .flashcard-wrap { perspective: 1000px; height: 240px; margin: 14px 0; cursor: pointer; }
+    .flashcard {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d; transition: transform 0.55s;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    .fc-back { transform: rotateY(180deg); background: var(--primary-light); }
+
+    /* Tone guide */
+    .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tone-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;
+    }
+
+    /* Dictionary */
+    .search-input {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: inherit; font-size: 14px; margin-bottom: 12px;
+    }
+    .dict-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 8px;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .switch {
+      width: 48px; height: 26px; border-radius: 999px;
+      background: #CBD5E1; position: relative; cursor: pointer; transition: 0.2s;
+    }
+    .switch.on { background: var(--primary); }
+    .switch::after {
+      content: ''; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; position: absolute; top: 3px; right: 3px; transition: 0.2s;
+    }
+    .switch.on::after { right: 25px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 68px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 60;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Onboarding -->
+    <div id="onboarding" class="onboarding">
+      <div style="text-align:center;">
+        <div class="brand-badge">中</div>
+        <h1 style="margin:0 0 8px;font-size:26px;">چینی‌پلاس (ChiniPlus)</h1>
+        <p style="margin:0;opacity:0.9;font-size:14px;line-height:1.7;">
+          آموزش استاندارد زبان چینی ماندارین از صفر مطلق تا مکالمات تجاری HSK 4
+        </p>
+      </div>
+      <div>
+        <p style="font-size:14px;font-weight:700;margin-bottom:10px;">سطح فعلی خود را انتخاب کنید:</p>
+        <div class="level-card selected" onclick="selectStartLevel('beginner', this)">
+          <div style="font-weight:800;font-size:15px;">🌱 صفر مطلق (پیشنهادی)</div>
+          <div style="font-size:12px;opacity:0.85;margin-top:4px;">شروع از الفبای پین‌یین، ۴ آهنگ و احوال‌پرسی ساده</div>
+        </div>
+        <div class="level-card" onclick="selectStartLevel('intermediate', this)">
+          <div style="font-weight:800;font-size:15px;">🚀 آشنایی مقدماتی</div>
+          <div style="font-size:12px;opacity:0.85;margin-top:4px;">باز کردن فصل‌های اول و دوم برای مرور سریع‌تر</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="finishOnboarding()">شروع یادگیری ←</button>
+    </div>
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title"><span>🏮</span><span>چینی‌پلاس</span></div>
+      <div class="stats-pills">
+        <div class="pill">🔥 <span id="statStreak">1</span></div>
+        <div class="pill">⭐ <span id="statXP">0</span> XP</div>
+      </div>
+    </header>
+
+    <!-- Page 1: Learn Path -->
+    <main id="page-learn" class="page active">
+      <div class="card hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;opacity:0.85;">پیشرفت کل دوره</div>
+            <div style="font-size:20px;font-weight:800;margin-top:2px;" id="progressText">۰ از ۱۸ درس</div>
+          </div>
+          <div style="font-size:28px;">🎯</div>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div id="chaptersContainer"></div>
+    </main>
+
+    <!-- Page 2: Practice -->
+    <main id="page-practice" class="page">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">🃏 کارت حافظه سه‌بعدی</h3>
+        <p style="margin:0;font-size:13px;color:var(--text-muted);">برای دیدن معنی و تلفظ روی کارت ضربه بزنید</p>
+        <div class="flashcard-wrap" onclick="flipCard()">
+          <div id="flashcard" class="flashcard">
+            <div class="fc-face">
+              <div id="fcHanzi" style="font-size:44px;font-weight:800;color:var(--primary);">你好</div>
+              <div id="fcPinyin" style="font-size:18px;font-weight:700;margin-top:8px;">nǐ hǎo</div>
+              <button class="btn btn-soft" style="margin-top:14px;padding:8px 14px;font-size:13px;" onclick="event.stopPropagation();speakCurrentCard()">🔊 تلفظ</button>
+            </div>
+            <div class="fc-face fc-back">
+              <div id="fcMeaning" style="font-size:24px;font-weight:800;">سلام</div>
+              <div id="fcFa" style="font-size:15px;color:var(--text-muted);margin-top:8px;">نی هائو</div>
+              <div id="fcExample" style="font-size:13px;margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-outline" style="flex:1;" onclick="prevCard()">قبلی</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="nextCard()">کارت بعدی</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">🎵 راهنمای ۴ آهنگ (Tones)</h3>
+        <div class="tone-grid">
+          <div class="tone-card" onclick="speak('妈', 0.8)">
+            <div style="font-size:26px;font-weight:800;color:var(--primary);">mā (妈)</div>
+            <div style="font-size:12px;color:var(--text-muted);">آهنگ ۱: صاف و بالا ━━</div>
+            <div style="font-size:13px;font-weight:700;margin-top:4px;">مادر</div>
+          </div>
+          <div class="tone-card" onclick="speak('麻', 0.8)">
+            <div style="font-size:26px;font-weight:800;color:var(--primary);">má (麻)</div>
+            <div style="font-size:12px;color:var(--text-muted);">آهنگ ۲: صعودی ╱</div>
+            <div style="font-size:13px;font-weight:700;margin-top:4px;">کنف / بی‌حس</div>
+          </div>
+          <div class="tone-card" onclick="speak('马', 0.8)">
+            <div style="font-size:26px;font-weight:800;color:var(--primary);">mǎ (马)</div>
+            <div style="font-size:12px;color:var(--text-muted);">آهنگ ۳: افتان و خیزان ∨</div>
+            <div style="font-size:13px;font-weight:700;margin-top:4px;">اسب</div>
+          </div>
+          <div class="tone-card" onclick="speak('骂', 0.8)">
+            <div style="font-size:26px;font-weight:800;color:var(--primary);">mà (骂)</div>
+            <div style="font-size:12px;color:var(--text-muted);">آهنگ ۴: نزولی و قاطع ╲</div>
+            <div style="font-size:13px;font-weight:700;margin-top:4px;">سرزنش کردن</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🎧 آزمون سریع شنیداری</h3>
+        <button class="btn btn-soft" style="width:100%;margin-bottom:12px;" onclick="playListenQuiz()">🔊 پخش کلمه آزمون</button>
+        <div id="listenOptions"></div>
+      </div>
+    </main>
+
+    <!-- Page 3: Dictionary -->
+    <main id="page-dict" class="page">
+      <input id="dictSearch" class="search-input" type="text" placeholder="جستجو به فارسی، پین‌یین یا کاراکتر چینی..." oninput="renderDict()" />
+      <div id="dictList"></div>
+    </main>
+
+    <!-- Page 4: Settings -->
+    <main id="page-settings" class="page">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">⚙️ تنظیمات نمایش و صدا</h3>
+        <div class="setting-row">
+          <div><div style="font-weight:700;">حالت شب (Dark Mode)</div><div style="font-size:12px;color:var(--text-muted);">کاهش خستگی چشم</div></div>
+          <div id="swDark" class="switch" onclick="toggleSetting('dark')"></div>
+        </div>
+        <div class="setting-row">
+          <div><div style="font-weight:700;">نمایش پین‌یین (Pinyin)</div><div style="font-size:12px;color:var(--text-muted);">الفبای لاتین بالای واژگان</div></div>
+          <div id="swPinyin" class="switch" onclick="toggleSetting('showPinyin')"></div>
+        </div>
+        <div class="setting-row">
+          <div><div style="font-weight:700;">تلفظ فارسی تقریبی</div><div style="font-size:12px;color:var(--text-muted);">راهنمای خوانش برای مبتدی‌ها</div></div>
+          <div id="swFa" class="switch" onclick="toggleSetting('showFa')"></div>
+        </div>
+        <div class="setting-row">
+          <div><div style="font-weight:700;">باز کردن تمام فصل‌ها</div><div style="font-size:12px;color:var(--text-muted);">دسترسی آزاد به کل دوره</div></div>
+          <div id="swUnlock" class="switch" onclick="toggleSetting('unlockAll')"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px;">📊 مدیریت حساب</h3>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:10px;" onclick="showOnboardingAgain()">تغییر سطح شروع</button>
+        <button class="btn btn-soft" style="width:100%;" onclick="resetProgress()">بازنشانی کامل پیشرفت</button>
+      </div>
+    </main>
+
+    <!-- Lesson Player Modal -->
+    <div id="lessonModal" class="modal">
+      <div class="modal-header">
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="closeLesson()">✕ بستن</button>
+        <div id="lessonModalTitle" style="font-weight:800;font-size:15px;"></div>
+        <div id="lessonStepCounter" style="font-size:12px;font-weight:700;color:var(--primary);"></div>
+      </div>
+      <div id="lessonModalBody" class="modal-body"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('learn', this)"><span class="nav-icon">📚</span><span>مسیر یادگیری</span></button>
+      <button class="nav-btn" onclick="switchTab('practice', this)"><span class="nav-icon">🧠</span><span>تمرین</span></button>
+      <button class="nav-btn" onclick="switchTab('dict', this)"><span class="nav-icon">📖</span><span>واژه‌نامه</span></button>
+      <button class="nav-btn" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span><span>تنظیمات</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const CURRICULUM = [
+      {
+        id: 1, title: 'فصل ۱: الفبا، پین‌یین و احوال‌پرسی', level: 'HSK 1 - پایه',
+        lessons: [
+          {
+            id: '1-1', title: 'سلام و خداحافظی', desc: 'اولین مکالمه روزمره',
+            grammar: 'در زبان چینی برای احترام به بزرگ‌ترها به جای 你 (nǐ) از 您 (nín) استفاده می‌شود.',
+            words: [
+              { h: '你好', p: 'nǐ hǎo', f: 'نی هائو', m: 'سلام' },
+              { h: '您好', p: 'nín hǎo', f: 'نین هائو', m: 'سلام (محترمانه)' },
+              { h: '再见', p: 'zài jiàn', f: 'زای جیِن', m: 'خداحافظ' },
+              { h: '谢谢', p: 'xiè xie', f: 'شیه‌شیه', m: 'متشکرم' }
+            ]
+          },
+          {
+            id: '1-2', title: 'معرفی خود و نام', desc: 'گفتن اسم و ملیت',
+            grammar: 'ساختار «من ... هستم» با فعل 是 (shì) ساخته می‌شود: 我是伊朗人 (من ایرانی هستم).',
+            words: [
+              { h: '我', p: 'wǒ', f: 'وُ', m: 'من' },
+              { h: '叫', p: 'jiào', f: 'جیائو', m: 'نامیده شدن' },
+              { h: '老师', p: 'lǎo shī', f: 'لائوشیر', m: 'معلم / استاد' },
+              { h: '学生', p: 'xué sheng', f: 'شُه‌شِنگ', m: 'دانش‌آموز / دانشجو' }
+            ]
+          },
+          {
+            id: '1-3', title: 'عذرخواهی و ادب', desc: 'اصطلاحات ضروری ادب',
+            grammar: 'در پاسخ به 谢谢 (ممنون) از 不客气 (خواهش می‌کنم) استفاده می‌شود.',
+            words: [
+              { h: '不客气', p: 'bù kè qi', f: 'بو کِه‌چی', m: 'خواهش می‌کنم' },
+              { h: '对不起', p: 'duì bu qǐ', f: 'دویی بو چی', m: 'ببخشید / متأسفم' },
+              { h: '没关系', p: 'méi guān xi', f: 'مِی گوان‌شی', m: 'اشکالی ندارد' },
+              { h: '请', p: 'qǐng', f: 'چینگ', m: 'لطفاً / بفرمایید' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2, title: 'فصل ۲: اعداد، زمان و خانواده', level: 'HSK 1 - کاربردی',
+        lessons: [
+          {
+            id: '2-1', title: 'اعداد پایه ۱ تا ۱۰', desc: 'شمارش سریع در چینی',
+            grammar: 'اعداد ۱۱ تا ۹۹ بسیار منظم‌اند؛ مثلاً ۱۲ می‌شود 十二 (ده و دو).',
+            words: [
+              { h: '一', p: 'yī', f: 'یی', m: 'یک (۱)' },
+              { h: '二', p: 'èr', f: 'اَر', m: 'دو (۲)' },
+              { h: '三', p: 'sān', f: 'سان', m: 'سه (۳)' },
+              { h: '十', p: 'shí', f: 'شیر', m: 'ده (۱۰)' }
+            ]
+          },
+          {
+            id: '2-2', title: 'اعضای خانواده', desc: 'پدر، مادر و دوستان',
+            grammar: 'برای بیان مالکیت از حرف 的 (de) استفاده می‌شود: 我的妈妈 (مادرِ من).',
+            words: [
+              { h: '爸爸', p: 'bà ba', f: 'بابا', m: 'پدر' },
+              { h: '妈妈', p: 'mā ma', f: 'ماما', m: 'مادر' },
+              { h: '朋友', p: 'péng you', f: 'پِنگ‌یو', m: 'دوست' },
+              { h: '家', p: 'jiā', f: 'جیا', m: 'خانه / خانواده' }
+            ]
+          },
+          {
+            id: '2-3', title: 'امروز، فردا و ساعت', desc: 'بیان زمان در جملات',
+            grammar: 'در چینی قید زمان همیشه قبل از فعل یا در ابتدای جمله می‌آید.',
+            words: [
+              { h: '今天', p: 'jīn tiān', f: 'جین‌تیِن', m: 'امروز' },
+              { h: '明天', p: 'míng tiān', f: 'مینگ‌تیِن', m: 'فردا' },
+              { h: '现在', p: 'xiàn zài', f: 'شیِن‌زای', m: 'الان' },
+              { h: '点', p: 'diǎn', f: 'دیِن', m: 'ساعت' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3, title: 'فصل ۳: غذا، رستوران و خرید', level: 'HSK 2 - زندگی روزمره',
+        lessons: [
+          {
+            id: '3-1', title: 'غذا و نوشیدنی', desc: 'سفارش در رستوران',
+            grammar: 'فعل 吃 (خوردن) برای غذاها و 喝 (نوشیدن) برای مایعات به کار می‌رود.',
+            words: [
+              { h: '水', p: 'shuǐ', f: 'شویی', m: 'آب' },
+              { h: '茶', p: 'chá', f: 'چا', m: 'چای' },
+              { h: '米饭', p: 'mǐ fàn', f: 'می‌فان', m: 'برنج پخته' },
+              { h: '好吃', p: 'hǎo chī', f: 'هائو چی', m: 'خوشمزه' }
+            ]
+          },
+          {
+            id: '3-2', title: 'پرسیدن قیمت و خرید', desc: 'مکالمه در فروشگاه',
+            grammar: 'برای پرسیدن قیمت هر چیزی از ساختار «...多少钱؟» استفاده کنید.',
+            words: [
+              { h: '买', p: 'mǎi', f: 'مای', m: 'خریدن' },
+              { h: '多少钱', p: 'duō shao qián', f: 'دو شائو چیِن', m: 'چند است؟' },
+              { h: '贵', p: 'guì', f: 'گویی', m: 'گران' },
+              { h: '便宜', p: 'pián yi', f: 'پیِن‌یی', m: 'ارزان' }
+            ]
+          },
+          {
+            id: '3-3', title: 'میوه‌ها و طعم‌ها', desc: 'توصیف مزه غذاها',
+            grammar: 'صفت‌ها در چینی معمولاً همراه با 很 (خیلی) می‌آیند: 很甜 (شیرین است).',
+            words: [
+              { h: '苹果', p: 'píng guǒ', f: 'پینگ‌گو', m: 'سیب' },
+              { h: '甜', p: 'tián', f: 'تیِن', m: 'شیرین' },
+              { h: '辣', p: 'là', f: 'لا', m: 'تند' },
+              { h: '菜单', p: 'cài dān', f: 'تسای‌دان', m: 'منوی غذا' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 4, title: 'فصل ۴: سفر، آدرس و حمل‌ونقل', level: 'HSK 2 - گردشگری',
+        lessons: [
+          {
+            id: '4-1', title: 'وسایل نقلیه', desc: 'تاکسی، مترو و هواپیما',
+            grammar: 'برای سوار شدن به وسایل نقلیه عمومی از فعل 坐 (نشستن) استفاده می‌شود.',
+            words: [
+              { h: '出租车', p: 'chū zū chē', f: 'چوزوچِه', m: 'تاکسی' },
+              { h: '地铁', p: 'dì tiě', f: 'دی‌تیه', m: 'مترو' },
+              { h: '飞机', p: 'fēi jī', f: 'فِی‌جی', m: 'هواپیما' },
+              { h: '机场', p: 'jī chǎng', f: 'جی‌چانگ', m: 'فرودگاه' }
+            ]
+          },
+          {
+            id: '4-2', title: 'آدرس پرسیدن', desc: 'جهت‌ها و مکان‌ها',
+            grammar: 'سؤال «کجاست؟» با 在哪儿 (zài nǎr) ساخته می‌شود.',
+            words: [
+              { h: '左', p: 'zuǒ', f: 'زُئو', m: 'چپ' },
+              { h: '右', p: 'yòu', f: 'یو', m: 'راست' },
+              { h: '酒店', p: 'jiǔ diàn', f: 'جیودیِن', m: 'هتل' },
+              { h: '医院', p: 'yī yuàn', f: 'یی‌یوئِن', m: 'بیمارستان' }
+            ]
+          },
+          {
+            id: '4-3', title: 'آب‌وهوا و فصل‌ها', desc: 'صحبت درباره هوا',
+            grammar: 'پسوند 了 (le) در انتهای جمله نشانه تغییر وضعیت است: 下雨了 (باران گرفت).',
+            words: [
+              { h: '天气', p: 'tiān qì', f: 'تیِن‌چی', m: 'آب‌وهوا' },
+              { h: '热', p: 'rè', f: 'رِه', m: 'گرم / داغ' },
+              { h: '冷', p: 'lěng', f: 'لِنگ', m: 'سرد' },
+              { h: '下雨', p: 'xià yǔ', f: 'شیا یو', m: 'باران باریدن' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 5, title: 'فصل ۵: مکالمات روزمره و کار', level: 'HSK 3 - متوسط',
+        lessons: [
+          {
+            id: '5-1', title: 'محیط کار و شرکت', desc: 'اصطلاحات اداری',
+            grammar: 'ساختار 在 + مکان + فعل نشان‌دهنده محل انجام کار است.',
+            words: [
+              { h: '公司', p: 'gōng sī', f: 'گونگ‌سی', m: 'شرکت' },
+              { h: '工作', p: 'gōng zuò', f: 'گونگ‌زُئو', m: 'کار / شغل' },
+              { h: '经理', p: 'jīng lǐ', f: 'جینگ‌لی', m: 'مدیر' },
+              { h: '会议', p: 'huì yì', f: 'هویی‌یی', m: 'جلسه' }
+            ]
+          },
+          {
+            id: '5-2', title: 'تلفن و اینترنت', desc: 'ارتباطات مدرن',
+            grammar: 'برای «تلفن زدن به کسی» از الگوی 给 + شخص + 打电话 استفاده کنید.',
+            words: [
+              { h: '手机', p: 'shǒu jī', f: 'شووجی', m: 'گوشی موبایل' },
+              { h: '电脑', p: 'diàn nǎo', f: 'دیِن‌نائو', m: 'کامپیوتر' },
+              { h: '微信', p: 'Wēi xìn', f: 'وِی‌شین', m: 'وی‌چت (WeChat)' },
+              { h: '电子邮件', p: 'diàn zǐ yóu jiàn', f: 'دیِن‌زی یوجیِن', m: 'ایمیل' }
+            ]
+          },
+          {
+            id: '5-3', title: 'بیان احساسات و نظرات', desc: 'موافقت و پیشنهاد',
+            grammar: 'فعل 觉得 (jué de) برای بیان نظر شخصی به معنای «به نظرم / حس می‌کنم» است.',
+            words: [
+              { h: '觉得', p: 'jué de', f: 'جوئِه‌ده', m: 'احساس کردن / به نظر رسیدن' },
+              { h: '高兴', p: 'gāo xìng', f: 'گائوشینگ', m: 'خوشحال' },
+              { h: '重要', p: 'zhòng yào', f: 'جونگ‌یائو', m: 'مهم' },
+              { h: '问题', p: 'wèn tí', f: 'وِن‌تی', m: 'سؤال / مشکل' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 6, title: 'فصل ۶: چینی تجاری و مذاکره', level: 'HSK 4 - پیشرفته',
+        lessons: [
+          {
+            id: '6-1', title: 'مذاکره و قرارداد', desc: 'واژگان کلیدی بازرگانی',
+            grammar: 'عبارت 希望 (امیدوارم) شروع بسیار حرفه‌ای برای جملات تجاری است.',
+            words: [
+              { h: '合作', p: 'hé zuò', f: 'هه‌زُئو', m: 'همکاری' },
+              { h: '合同', p: 'hé tong', f: 'هه‌تونگ', m: 'قرارداد' },
+              { h: '客户', p: 'kè hù', f: 'کِه‌هو', m: 'مشتری' },
+              { h: '价格', p: 'jià gé', f: 'جیاگِه', m: 'قیمت' }
+            ]
+          },
+          {
+            id: '6-2', title: 'صادرات، واردات و کیفیت', desc: 'مکالمه با تأمین‌کنندگان چین',
+            grammar: 'ساختار 不仅...而且... به معنای «نه تنها... بلکه...» در مذاکرات بسیار کاربردی است.',
+            words: [
+              { h: '质量', p: 'zhì liàng', f: 'جیرلیانگ', m: 'کیفیت' },
+              { h: '样品', p: 'yàng pǐn', f: 'یانگ‌پین', m: 'نمونه کالا' },
+              { h: '工厂', p: 'gōng chǎng', f: 'گونگ‌چانگ', m: 'کارخانه' },
+              { h: '交货', p: 'jiāo huò', f: 'جیائوهو', m: 'تحویل کالا' }
+            ]
+          },
+          {
+            id: '6-3', title: 'تخفیف و نهایی‌سازی معامله', desc: 'بستن قرارداد موفق',
+            grammar: 'برای درخواست تخفیف مودبانه از 能便宜一点吗؟ استفاده کنید.',
+            words: [
+              { h: '打折', p: 'dǎ zhé', f: 'دا جِه', m: 'تخفیف دادن' },
+              { h: '付款', p: 'fù kuǎn', f: 'فو کوان', m: 'پرداخت وجه' },
+              { h: '订单', p: 'dìng dān', f: 'دینگ‌دان', m: 'سفارش خرید' },
+              { h: '成功', p: 'chéng gōng', f: 'چِنگ‌گونگ', m: 'موفقیت' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const ALL_WORDS = CURRICULUM.flatMap(ch => ch.lessons.flatMap(l => l.words));
+    const FLAT_LESSONS = CURRICULUM.flatMap(ch => ch.lessons);
+
+    const DEFAULT_STATE = {
+      onboarded: false,
+      completed: [],
+      xp: 0,
+      streak: 1,
+      settings: { dark: false, showPinyin: true, showFa: true, unlockAll: false }
+    };
+
+    let state = JSON.parse(localStorage.getItem('chiniplus_state_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let startLevelChoice = 'beginner';
+    let currentLesson = null;
+    let lessonStep = 0;
+    let fcIndex = 0;
+    let listenTarget = null;
+
+    function saveState() {
+      localStorage.setItem('chiniplus_state_v1', JSON.stringify(state));
+      applySettingsUI();
+      renderStats();
+    }
+
+    function speak(text, rate = 0.9) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function selectStartLevel(lvl, el) {
+      startLevelChoice = lvl;
+      document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function finishOnboarding() {
+      state.onboarded = true;
+      if (startLevelChoice === 'intermediate' && state.completed.length === 0) {
+        state.completed = ['1-1', '1-2', '1-3'];
+        state.xp = 90;
+      }
+      document.getElementById('onboarding').classList.add('hidden');
+      saveState();
+      renderChapters();
+    }
+
+    function showOnboardingAgain() {
+      document.getElementById('onboarding').classList.remove('hidden');
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'practice') { renderFlashcard(); setupListenQuiz(); }
+      if (name === 'dict') renderDict();
+    }
+
+    function renderStats() {
+      document.getElementById('statXP').textContent = state.xp;
+      document.getElementById('statStreak').textContent = state.streak;
+      const doneCount = state.completed.length;
+      const total = FLAT_LESSONS.length;
+      document.getElementById('progressText').textContent = `${doneCount} از ${total} درس`;
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / total) * 100)}%`;
+    }
+
+    function isLessonUnlocked(lessonId) {
+      if (state.settings.unlockAll) return true;
+      const idx = FLAT_LESSONS.findIndex(l => l.id === lessonId);
+      if (idx <= 0) return true;
+      return state.completed.includes(FLAT_LESSONS[idx - 1].id);
+    }
+
+    function renderChapters() {
+      const container = document.getElementById('chaptersContainer');
+      container.innerHTML = '';
+      CURRICULUM.forEach(ch => {
+        const header = document.createElement('div');
+        header.className = 'chapter-header';
+        header.innerHTML = `<div style="font-weight:800;font-size:15px;">${ch.title}</div><span class="chapter-badge">${ch.level}</span>`;
+        container.appendChild(header);
+
+        ch.lessons.forEach(lesson => {
+          const done = state.completed.includes(lesson.id);
+          const unlocked = isLessonUnlocked(lesson.id);
+          const item = document.createElement('div');
+          item.className = `lesson-item ${done ? 'done' : ''} ${!unlocked ? 'locked' : ''}`;
+          item.innerHTML = `
+            <div class="lesson-icon">${done ? '✓' : (unlocked ? '▶' : '🔒')}</div>
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:14px;">${lesson.title}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${lesson.desc} • ${lesson.words.length} واژه</div>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary);">${done ? 'مرور' : (unlocked ? 'شروع' : 'قفل')}</div>
+          `;
+          if (unlocked) item.onclick = () => openLesson(lesson);
+          container.appendChild(item);
+        });
+      });
+    }
+
+    function openLesson(lesson) {
+      currentLesson = lesson;
+      lessonStep = 0;
+      document.getElementById('lessonModalTitle').textContent = lesson.title;
+      document.getElementById('lessonModal').classList.add('open');
+      renderLessonStep();
+    }
+
+    function closeLesson() {
+      document.getElementById('lessonModal').classList.remove('open');
+    }
+
+    function renderLessonStep() {
+      const body = document.getElementById('lessonModalBody');
+      const totalSteps = currentLesson.words.length + 2; // words + grammar + quiz
+      document.getElementById('lessonStepCounter').textContent = `${lessonStep + 1} / ${totalSteps}`;
+
+      if (lessonStep < currentLesson.words.length) {
+        const w = currentLesson.words[lessonStep];
+        body.innerHTML = `
+          <div class="card">
+            <div style="text-align:center;font-size:12px;color:var(--text-muted);">واژه جدید</div>
+            <div class="hanzi-big">${w.h}</div>
+            ${state.settings.showPinyin ? `<div class="pinyin-text">${w.p}</div>` : ''}
+            ${state.settings.showFa ? `<div class="fa-pron">تلفظ تقریبی: ${w.f}</div>` : ''}
+            <div class="meaning-box">${w.m}</div>
+            <div class="audio-row">
+              <button class="btn btn-primary" onclick="speak('${w.h}', 0.9)">🔊 تلفظ عادی</button>
+              <button class="btn btn-soft" onclick="speak('${w.h}', 0.55)">🐢 تلفظ آهسته</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="lessonStep++;renderLessonStep()">ادامه ←</button>
+        `;
+      } else if (lessonStep === currentLesson.words.length) {
+        body.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;color:var(--primary);">📘 نکته گرامری این درس</h3>
+            <p style="line-height:1.8;font-size:15px;">${currentLesson.grammar}</p>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="lessonStep++;renderLessonStep()">رفتن به آزمون پایان درس ←</button>
+        `;
+      } else {
+        const target = currentLesson.words[Math.floor(Math.random() * currentLesson.words.length)];
+        const pool = [...currentLesson.words].sort(() => Math.random() - 0.5);
+        body.innerHTML = `
+          <div class="card">
+            <div style="font-size:13px;color:var(--text-muted);text-align:center;">معنی این واژه چیست؟</div>
+            <div class="hanzi-big">${target.h}</div>
+            ${state.settings.showPinyin ? `<div class="pinyin-text" style="margin-bottom:14px;">${target.p}</div>` : ''}
+            <div style="text-align:center;margin-bottom:16px;">
+              <button class="btn btn-soft" onclick="speak('${target.h}', 0.85)">🔊 پخش صدا</button>
+            </div>
+            <div id="quizBtns"></div>
+          </div>
+        `;
+        const qBox = document.getElementById('quizBtns');
+        pool.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'quiz-option';
+          b.textContent = opt.m;
+          b.onclick = () => {
+            if (opt.h === target.h) {
+              b.classList.add('correct');
+              completeCurrentLesson();
+            } else {
+              b.classList.add('wrong');
+            }
+          };
+          qBox.appendChild(b);
+        });
+      }
+    }
+
+    function completeCurrentLesson() {
+      if (!state.completed.includes(currentLesson.id)) {
+        state.completed.push(currentLesson.id);
+        state.xp += 30;
+        saveState();
+        renderChapters();
+      }
+      setTimeout(() => {
+        document.getElementById('lessonModalBody').innerHTML = `
+          <div class="card" style="text-align:center;padding:28px 16px;">
+            <div style="font-size:52px;">🎉</div>
+            <h2 style="margin:10px 0 6px;">آفرین! درس تکمیل شد</h2>
+            <p style="color:var(--text-muted);font-size:14px;">+۳۰ امتیاز تجربه (XP) به حساب شما اضافه شد.</p>
+            <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="closeLesson()">بازگشت به مسیر یادگیری</button>
+          </div>
+        `;
+      }, 450);
+    }
+
+    /* Flashcards */
+    function renderFlashcard() {
+      const w = ALL_WORDS[fcIndex % ALL_WORDS.length];
+      document.getElementById('flashcard').classList.remove('flipped');
+      document.getElementById('fcHanzi').textContent = w.h;
+      document.getElementById('fcPinyin').textContent = state.settings.showPinyin ? w.p : '';
+      document.getElementById('fcMeaning').textContent = w.m;
+      document.getElementById('fcFa').textContent = state.settings.showFa ? w.f : '';
+    }
+    function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+    function nextCard() { fcIndex = (fcIndex + 1) % ALL_WORDS.length; renderFlashcard(); }
+    function prevCard() { fcIndex = (fcIndex - 1 + ALL_WORDS.length) % ALL_WORDS.length; renderFlashcard(); }
+    function speakCurrentCard() { speak(ALL_WORDS[fcIndex % ALL_WORDS.length].h, 0.85); }
+
+    /* Listen Quiz */
+    function setupListenQuiz() {
+      const shuffled = [...ALL_WORDS].sort(() => Math.random() - 0.5).slice(0, 4);
+      listenTarget = shuffled[0];
+      const opts = [...shuffled].sort(() => Math.random() - 0.5);
+      const box = document.getElementById('listenOptions');
+      box.innerHTML = '';
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'quiz-option';
+        b.textContent = `${o.m} (${o.h})`;
+        b.onclick = () => {
+          if (o.h === listenTarget.h) {
+            b.classList.add('correct');
+            state.xp += 5;
+            saveState();
+            setTimeout(setupListenQuiz, 700);
+          } else {
+            b.classList.add('wrong');
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+    function playListenQuiz() { if (listenTarget) speak(listenTarget.h, 0.85); }
+
+    /* Dictionary */
+    function renderDict() {
+      const q = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
+      const list = document.getElementById('dictList');
+      const filtered = ALL_WORDS.filter(w =>
+        w.h.includes(q) || w.p.toLowerCase().includes(q) || w.m.includes(q) || w.f.includes(q)
+      );
+      list.innerHTML = filtered.map(w => `
+        <div class="dict-row">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:var(--primary);">${w.h} <span style="font-size:13px;color:var(--text-muted);font-weight:600;">${state.settings.showPinyin ? w.p : ''}</span></div>
+            <div style="font-size:14px;font-weight:700;margin-top:2px;">${w.m} ${state.settings.showFa ? `<span style="font-size:12px;color:var(--text-muted);">(${w.f})</span>` : ''}</div>
+          </div>
+          <button class="btn btn-soft" style="padding:8px 12px;" onclick="speak('${w.h}', 0.85)">🔊</button>
+        </div>
+      `).join('');
+    }
+
+    /* Settings */
+    function toggleSetting(key) {
+      state.settings[key] = !state.settings[key];
+      saveState();
+      renderChapters();
+      renderDict();
+    }
+
+    function applySettingsUI() {
+      document.body.classList.toggle('dark', !!state.settings.dark);
+      document.getElementById('swDark').classList.toggle('on', !!state.settings.dark);
+      document.getElementById('swPinyin').classList.toggle('on', !!state.settings.showPinyin);
+      document.getElementById('swFa').classList.toggle('on', !!state.settings.showFa);
+      document.getElementById('swUnlock').classList.toggle('on', !!state.settings.unlockAll);
+    }
+
+    function resetProgress() {
+      if (!confirm('آیا مطمئن هستید که کل پیشرفت شما پاک شود؟')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      document.getElementById('onboarding').classList.remove('hidden');
+      renderChapters();
+    }
+
+    // Init
+    if (state.onboarded) document.getElementById('onboarding').classList.add('hidden');
+    applySettingsUI();
+    renderStats();
+    renderChapters();
+  </script>
+</body>
+</html>

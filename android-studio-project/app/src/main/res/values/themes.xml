@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.ChiniPlus" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#C62828</item>
+    </style>
+</resources>
